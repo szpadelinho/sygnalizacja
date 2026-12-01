@@ -5,23 +5,35 @@
 #include "helpers.h"
 
 void addToQueue(Queue *queue, Car car) {
-    if (queue->size >= MAX_CARS_IN_QUEUE) {
-        perror("ERROR: Exceeded the size of Queue");
-        return;
-    }
     if (queue == NULL) {
         perror("ERROR: Queue is NULL.");
         exit(EXIT_FAILURE);
+    }
+    if (queue->size >= MAX_CARS_IN_QUEUE) {
+        perror("ERROR: Exceeded the size of Queue");
+        return;
     }
     queue->cars[queue->size] = car;
     queue->size++;
 }
 
 void deleteFromQueue(Queue *queue) {
+    if (queue == NULL) {
+        perror("ERROR: Queue is NULL.");
+        exit(EXIT_FAILURE);
+    }
+    if (queue->size == 0) {
+        return;
+    }
     for (int i = 1; i < queue->size; i++) {
         queue->cars[i - 1] = queue->cars[i];
     }
     queue->size--;
+}
+
+void validateQueue(Intersection *intersection, Car car) {
+    int i = (int)car.location;
+    addToQueue(&intersection->entries[i].queue, car);
 }
 
 Car initCar() {
@@ -34,6 +46,7 @@ Car initCar() {
     car.location = random;
     car.privileged = determinator.isPrivileged;
     car.type = determinator.carType;
+    car.state = WAITING;
     return car;
 }
 
@@ -107,7 +120,9 @@ Intersection initIntersection() {
 
 void print(Intersection *intersection) {
     int step = intersection->currentStep;
-    printf("%s (N-S), %s (W-E) --> STEP %d\n", getColorName(intersection->lights[0].color), getColorName(intersection->lights[1].color), step);
+    printf("--------------------------------\n");
+    printf("STEP %d:\n", step);
+    printf("%s (N-S), %s (W-E)\n", getColorName(intersection->lights[0].color), getColorName(intersection->lights[1].color));
 }
 
 void setTrafficLights(Intersection *intersection, Lights NSColor, Lights WEColor) {
@@ -148,6 +163,66 @@ void updateTrafficLights(Intersection *intersection) {
     }
 }
 
+void processIntersection(Intersection *intersection) {
+    int i = 0;
+    while (i < intersection->carsOnIntersectionCount) {
+        Car *car = &intersection->carsOnIntersection[i];
+        if (car->state == WAITING) {
+            car->state = PASSING;
+            i++;
+        }
+        else if (car->state == PASSING) {
+            if (intersection->completedCarsCount >= MAX_CARS_IN_QUEUE) {
+                i++;
+                continue;
+            }
+            car->state = PASSED;
+            intersection->completedCars[intersection->completedCarsCount++] = *car;
+            for (int j = i; j < intersection->carsOnIntersectionCount - 1; j++) {
+                intersection->carsOnIntersection[j] = intersection->carsOnIntersection[j + 1];
+            }
+            intersection->carsOnIntersectionCount--;
+        }
+        else {
+            i++;
+        }
+    }
+}
+
+void processQueues(Intersection *intersection) {
+    for (int i = 0; i < MAX_ENTRIES; i++) {
+        Queue *queue = &intersection->entries[i].queue;
+
+        if (queue->size > 0) {
+            TrafficLight *light = &intersection->lights[i];
+            if (light->color == GREEN) {
+                if (intersection->carsOnIntersectionCount >= MAX_CARS_IN_QUEUE) {
+                    return;
+                }
+                Car car = queue->cars[0];
+
+                intersection->carsOnIntersection[intersection->carsOnIntersectionCount++] = car;
+                deleteFromQueue(queue);
+            }
+        }
+    }
+}
+
+void processArrivals(Intersection *intersection) {
+    while (intersection->nextScheduledCar < intersection->scheduledCarsCount) {
+        int i = intersection->nextScheduledCar;
+
+        Car car = intersection->scheduledCars[i];
+        if (intersection->currentStep < car.arrivalStep) {
+            break;
+        }
+
+        int location = (int)car.location;
+        addToQueue(&intersection->entries[location].queue, car);
+        intersection->nextScheduledCar++;
+    }
+}
+
 static void executeStep(Intersection *intersection) {
     int currentStep = intersection->currentStep;
 
@@ -157,8 +232,24 @@ static void executeStep(Intersection *intersection) {
     }
 
     updateTrafficLights(intersection);
+    processIntersection(intersection);
+    processArrivals(intersection);
+    processQueues(intersection);
 
     intersection->currentStep++;
+}
+
+void allocateCars(Intersection *intersection, Car *cars) {
+    intersection->scheduledCars = malloc(MAX_CARS_IN_QUEUE * sizeof(Car));
+
+    if (intersection->scheduledCars == NULL) {
+        perror("ERROR: Cannot initialize scheduledCars for object Intersection.");
+    }
+
+    for (int i = 0; i < MAX_CARS_IN_QUEUE; i++) {
+        intersection->scheduledCars[i] = cars[i];
+    }
+    intersection->nextScheduledCar = 0;
 }
 
 Intersection runSimulation(Intersection *intersection) {
@@ -166,6 +257,7 @@ Intersection runSimulation(Intersection *intersection) {
         print(intersection);
         executeStep(intersection);
     }
+    free(intersection);
 }
 
 int executeCommand(Intersection *intersection) {
@@ -175,7 +267,7 @@ int executeCommand(Intersection *intersection) {
         case 'X': case 'x':
             return 0;
         case 'C': case 'c': {
-            Car car = initCar();
+            const Car car = initCar();
             addToQueue(&intersection->entries[(int)car.direction].queue, car);
             break;
         }

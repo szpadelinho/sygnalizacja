@@ -60,12 +60,20 @@ typedef enum {
     GREEN
 } Lights;
 
+typedef enum {
+    WAITING,
+    PASSING,
+    PASSED
+} CarStates;
+
 typedef struct {
     int ID;
     Direction direction; //direction to entry
     Direction location;  //location in entry
     CarType type;
     bool privileged;
+    int arrivalStep;
+    CarStates state;
 } Car;
 
 typedef struct {
@@ -76,7 +84,7 @@ typedef struct {
 
 typedef struct {
     Direction location;
-    Queue queue;
+    Queue queue; //cars awaiting
 } Entry;
 
 typedef struct {
@@ -88,7 +96,17 @@ typedef struct {
 typedef struct {
     TrafficLight* lights;
     Entry* entries;
+
+    Car* scheduledCars;
+    int nextScheduledCar;
+    int scheduledCarsCount;
+
     Car* carsOnIntersection;
+    int carsOnIntersectionCount;
+
+    Car* completedCars;
+    int completedCarsCount;
+
     int currentStep;
 } Intersection;
 

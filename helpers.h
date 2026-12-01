@@ -44,7 +44,7 @@ PrivilegeDeterminator isCarPrivileged() {
 }
 
 TrafficPhase getCurrentTrafficPhase(int step) {
-    int currentBound = 0;
+    int currentBound = -1;
 
     currentBound = currentBound + RED_TIME;
     if (step < currentBound) return PHASE_ALL_RED;
