@@ -6,11 +6,15 @@
 
 void addToQueue(Queue *queue, Car car) {
     if (queue == NULL) {
-        perror("ERROR: Queue is NULL.");
+        fprintf(stderr, "ERROR: Queue is NULL.");
         exit(EXIT_FAILURE);
     }
+    if (queue->cars == NULL) {
+        fprintf(stderr, "ERROR: Queue memory is not allocated.\n");
+        return;
+    }
     if (queue->size >= MAX_CARS_IN_QUEUE) {
-        perror("ERROR: Exceeded the size of Queue");
+        fprintf(stderr, "ERROR: Exceeded the size of Queue");
         return;
     }
     queue->cars[queue->size] = car;
@@ -19,7 +23,7 @@ void addToQueue(Queue *queue, Car car) {
 
 void deleteFromQueue(Queue *queue) {
     if (queue == NULL) {
-        perror("ERROR: Queue is NULL.");
+        fprintf(stderr, "ERROR: Queue is NULL.");
         exit(EXIT_FAILURE);
     }
     if (queue->size == 0) {
@@ -36,25 +40,55 @@ void validateQueue(Intersection *intersection, Car car) {
     addToQueue(&intersection->entries[i].queue, car);
 }
 
-Car initCar() {
-    PrivilegeDeterminator determinator = isCarPrivileged();
+Car initCar(int arrivalStep, Direction location, char carTypeText[20]) {
     static int ID = 0;
-    Direction random = (Direction)rand() % 4;
+
+    //Direction random = (Direction)rand() % 4;
     Car car;
+
     car.ID = ID++;
-    car.direction = getCarDirection(random);
-    car.location = random;
+    car.direction = getCarDirection(location);
+    car.location = location;
+    car.arrivalStep = arrivalStep;
+
+    CarType carType;
+    if (carTypeText != NULL) {
+        carType = getCarTypeFromString(carTypeText);
+    }
+    else {
+        carType = CAR_TYPE_COUNTER;
+    }
+    PrivilegeDeterminator determinator = isCarPrivileged(carType);
+    car.type = carType;
     car.privileged = determinator.isPrivileged;
-    car.type = determinator.carType;
     car.state = WAITING;
+
     return car;
+}
+
+void loadDataFromFile(Intersection *intersection) {
+    FILE *file = fopen("data.txt", "r");
+    if (file == NULL) {
+        fprintf(stderr, "ERROR: Cannot open scenario file for reading.\n");
+        exit(EXIT_FAILURE);
+    }
+
+    int arrivalStep;
+    char locationText;
+    char carTypeText[20];
+
+    while (fscanf(file, "%d %c %19s", &arrivalStep, &locationText, carTypeText) == 3) {
+        Direction location = getDirectionFromString(&locationText);
+
+        Car car = initCar(arrivalStep, location, carTypeText);
+    }
 }
 
 Queue initQueue(Direction location) {
     Queue queue;
     queue.location = location;
     queue.cars = malloc(sizeof(Car) * MAX_CARS_IN_QUEUE);
-    if (queue.cars == NULL) perror("ERROR: Cannot allocate memory for queue.cars.");
+    if (queue.cars == NULL) fprintf(stderr, "ERROR: Cannot allocate memory for queue.cars.");
     queue.size = 0;
     return queue;
 }
@@ -92,7 +126,7 @@ TrafficLight* initTrafficLights() {
                 lights[i].direction = EAST;
                 break;
             default:
-                perror("ERROR: Cannot set TrafficLights attributes.");
+                fprintf(stderr, "ERROR: Cannot set TrafficLights attributes.");
                 return NULL;
         }
         lights[i].color = RED;
@@ -104,13 +138,19 @@ Intersection initIntersection() {
     Intersection intersection;
     intersection.lights = initTrafficLights();
     if (intersection.lights == NULL) {
-        perror("ERROR: Cannot initialize lights for object Intersection.");
+        fprintf(stderr, "ERROR: Cannot initialize lights for object Intersection.");
         exit(EXIT_FAILURE);
     }
     intersection.carsOnIntersection = malloc(sizeof(Car) * MAX_CARS_IN_QUEUE);
+    intersection.scheduledCars = malloc(sizeof(Car) * MAX_CARS_IN_QUEUE);
+    intersection.completedCars = malloc(sizeof(Car) * MAX_CARS_IN_QUEUE);
+    intersection.carsOnIntersectionCount = 0;
+    intersection.nextScheduledCar = 0;
+    intersection.scheduledCarsCount = 0;
+    intersection.completedCarsCount = 0;
     intersection.entries = initEntries();
     if (intersection.entries == NULL) {
-        perror("ERROR: Cannot initialize entries for object Intersection.");
+        fprintf(stderr, "ERROR: Cannot initialize entries for object Intersection.");
         exit(EXIT_FAILURE);
     }
     intersection.currentStep = 0;
@@ -139,7 +179,7 @@ void setTrafficLights(Intersection *intersection, Lights NSColor, Lights WEColor
 void updateTrafficLights(Intersection *intersection) {
     int step = intersection->currentStep;
     TrafficPhase phase = getCurrentTrafficPhase(step);
-    getCurrentTrafficPhase(phase);
+    //getCurrentTrafficPhase(phase);
     switch (phase) {
         case PHASE_ALL_RED:
             setTrafficLights(intersection, RED, RED);
@@ -157,7 +197,7 @@ void updateTrafficLights(Intersection *intersection) {
             setTrafficLights(intersection, RED, GREEN);
             break;
         default:
-            perror("ERROR: Invalid traffic phase.");
+            fprintf(stderr, "ERROR: Invalid traffic phase.");
             setTrafficLights(intersection, RED, RED);
             break;
     }
@@ -168,10 +208,10 @@ void processIntersection(Intersection *intersection) {
     while (i < intersection->carsOnIntersectionCount) {
         Car *car = &intersection->carsOnIntersection[i];
         if (car->state == WAITING) {
-            car->state = PASSING;
+            car->state = PASSED;
             i++;
         }
-        else if (car->state == PASSING) {
+        else if (car->state == PASSED) {
             if (intersection->completedCarsCount >= MAX_CARS_IN_QUEUE) {
                 i++;
                 continue;
@@ -227,7 +267,7 @@ static void executeStep(Intersection *intersection) {
     int currentStep = intersection->currentStep;
 
     if (currentStep < 0 || currentStep >= 60) {
-        perror("ERROR: Current simulation step is out of range.");
+        fprintf(stderr, "ERROR: Current simulation step is out of range.");
         return;
     }
 
@@ -243,7 +283,7 @@ void allocateCars(Intersection *intersection, Car *cars) {
     intersection->scheduledCars = malloc(MAX_CARS_IN_QUEUE * sizeof(Car));
 
     if (intersection->scheduledCars == NULL) {
-        perror("ERROR: Cannot initialize scheduledCars for object Intersection.");
+        fprintf(stderr, "ERROR: Cannot initialize scheduledCars for object Intersection.");
     }
 
     for (int i = 0; i < MAX_CARS_IN_QUEUE; i++) {
@@ -257,7 +297,6 @@ Intersection runSimulation(Intersection *intersection) {
         print(intersection);
         executeStep(intersection);
     }
-    free(intersection);
 }
 
 int executeCommand(Intersection *intersection) {
@@ -267,18 +306,19 @@ int executeCommand(Intersection *intersection) {
         case 'X': case 'x':
             return 0;
         case 'C': case 'c': {
-            const Car car = initCar();
+            const Car car = initCar(0, NORTH, "TRUCK");
             addToQueue(&intersection->entries[(int)car.direction].queue, car);
             break;
         }
         case 'S': case 's':
             runSimulation(intersection);
+            intersection->currentStep = 0;
             break;
         case 'P': case 'p':
             print(intersection);
             break;
         default:
-            perror("ERROR: Invalid command.");
+            fprintf(stderr, "ERROR: Invalid command.");
             break;
     }
     return 1;
