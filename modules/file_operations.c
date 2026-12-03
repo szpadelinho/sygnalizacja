@@ -1,8 +1,8 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include "helpers.h"
-#include "file_operations.h"
-#include "car.h"
+#include "../headers/helpers.h"
+#include "../headers/file_operations.h"
+#include "../headers/car.h"
 
 void loadDataFromFile(Intersection *intersection) {
     FILE *file = fopen("data.txt", "r");

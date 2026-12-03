@@ -1,9 +1,9 @@
-#include "intersection.h"
+#include "../headers/intersection.h"
 #include <stdio.h>
 #include <stdlib.h>
-#include "entry.h"
-#include "queue.h"
-#include "traffic_lights.h"
+#include "../headers/entry.h"
+#include "../headers/queue.h"
+#include "../headers/traffic_lights.h"
 
 Intersection initIntersection() {
     Intersection intersection;
@@ -25,6 +25,7 @@ Intersection initIntersection() {
         exit(EXIT_FAILURE);
     }
     intersection.currentStep = 0;
+    intersection.totalStep = 0;
 
     return intersection;
 }

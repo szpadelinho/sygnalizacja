@@ -119,6 +119,7 @@ typedef struct {
     int completedCarsCount;
 
     int currentStep;
+    int totalStep;
 } Intersection;
 
 typedef struct {

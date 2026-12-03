@@ -2,19 +2,14 @@
 #include <stdlib.h>
 #include <time.h>
 
-#include "commands.h"
 #include "curses.h"
-#include "types.h"
-#include "intersection.h"
-#include "render.h"
+#include "headers/commands.h"
+#include "headers/types.h"
+#include "headers/intersection.h"
 
 int main(void) {
     srand(time(NULL));
     Intersection intersection = initIntersection();
-    //while (executeCommand(&intersection));
-    initRenderer();
-    drawBoard();
-    getch();
-    closeRenderer();
+    while (executeCommand(&intersection));
     return 0;
 }

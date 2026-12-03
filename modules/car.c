@@ -1,7 +1,7 @@
-#include "car.h"
+#include "../headers/car.h"
 
 #include <stddef.h>
-#include "helpers.h"
+#include "../headers/helpers.h"
 
 Car initCar(int arrivalStep, Direction location, const char *carTypeText) {
     static int ID = 0;

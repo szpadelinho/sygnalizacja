@@ -9,27 +9,27 @@ set(PDCURSES_DIR
 )
 
 add_executable(sygnalizacja main.c
-        types.h
-        helpers.h
-        helpers.c
-        queue.c
-        queue.h
-        file_operations.c
-        file_operations.h
-        car.c
-        car.h
-        traffic_lights.c
-        traffic_lights.h
-        entry.c
-        entry.h
-        intersection.c
-        intersection.h
-        simulation.c
-        simulation.h
-        commands.c
-        commands.h
-        render.c
-        render.h
+        headers/types.h
+        headers/helpers.h
+        modules/helpers.c
+        modules/queue.c
+        headers/queue.h
+        modules/file_operations.c
+        headers/file_operations.h
+        modules/car.c
+        headers/car.h
+        modules/traffic_lights.c
+        headers/traffic_lights.h
+        modules/entry.c
+        headers/entry.h
+        modules/intersection.c
+        headers/intersection.h
+        modules/simulation.c
+        headers/simulation.h
+        modules/commands.c
+        headers/commands.h
+        modules/render.c
+        headers/render.h
 )
 
 target_include_directories(sygnalizacja PRIVATE

@@ -1,7 +1,7 @@
-#include "traffic_lights.h"
+#include "../headers/traffic_lights.h"
 #include <stdio.h>
 #include <stdlib.h>
-#include "helpers.h"
+#include "../headers/helpers.h"
 
 TrafficLight* initTrafficLights() {
     TrafficLight* lights = malloc(sizeof(TrafficLight) * MAX_TRAFFIC_LIGHTS);
@@ -47,7 +47,6 @@ void setTrafficLights(Intersection *intersection, Lights NSColor, Lights WEColor
 void updateTrafficLights(Intersection *intersection) {
     int step = intersection->currentStep;
     TrafficPhase phase = getCurrentTrafficPhase(step);
-    //getCurrentTrafficPhase(phase);
     switch (phase) {
         case PHASE_ALL_RED:
             setTrafficLights(intersection, RED, RED);

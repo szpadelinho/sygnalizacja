@@ -1,16 +1,23 @@
-#include "simulation.h"
+#include "../headers/simulation.h"
+#include "../headers/commands.h"
+#include "../headers/intersection.h"
+#include "../headers/queue.h"
+#include "../headers/traffic_lights.h"
+#include "../headers/render.h"
+#include "curses.h"
+#include<unistd.h>
 
 #include <stdio.h>
 
-#include "commands.h"
-#include "intersection.h"
-#include "queue.h"
-#include "traffic_lights.h"
-
 Intersection runSimulation(Intersection *intersection) {
-    while (intersection->currentStep < 60) {
-        print(intersection);
+    while (true) {
+        drawBoard(intersection);
         executeStep(intersection);
+        sleep(1);
+
+        if (intersection->currentStep >= 60) {
+            intersection->currentStep = 0;
+        }
     }
 }
 
@@ -28,4 +35,5 @@ static void executeStep(Intersection *intersection) {
     processQueues(intersection);
 
     intersection->currentStep++;
+    intersection->totalStep++;
 }

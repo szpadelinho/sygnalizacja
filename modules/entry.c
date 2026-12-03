@@ -1,6 +1,6 @@
-#include "entry.h"
+#include "../headers/entry.h"
 #include <stdlib.h>
-#include "queue.h"
+#include "../headers/queue.h"
 
 Entry* initEntries() {
     Entry* entries = malloc(sizeof(Entry) * MAX_ENTRIES);

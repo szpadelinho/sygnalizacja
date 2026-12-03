@@ -1,14 +1,24 @@
-#include "commands.h"
+#include "../headers/commands.h"
+#include "../headers/car.h"
+#include "../headers/render.h"
+#include "../headers/queue.h"
+#include "../headers/simulation.h"
 
 #include <stdio.h>
 
-#include "car.h"
-#include "helpers.h"
-#include "queue.h"
-#include "simulation.h"
+void showInfo() {
+    printf("--------------------------------\n");
+    printf("SYSTEM INFORMATION:\n");
+    printf("--------------------------------\n");
+    printf("SIMULATION MODE: AUTO\n");
+    printf("LOAD DATA TYPE: FILE\n");
+    printf("INTERSECTION MODE: NORMAL\n");
+    printf("--------------------------------\n");
+}
 
 int executeCommand(Intersection *intersection) {
     char c;
+    showInfo();
     scanf(" %c", &c);
     switch (c) {
         case 'X': case 'x':
@@ -19,22 +29,13 @@ int executeCommand(Intersection *intersection) {
             break;
         }
         case 'S': case 's':
+            initRenderer();
             runSimulation(intersection);
-            intersection->currentStep = 0;
-            break;
-        case 'P': case 'p':
-            print(intersection);
+            closeRenderer();
             break;
         default:
             fprintf(stderr, "ERROR: Invalid command.");
             break;
     }
     return 1;
-}
-
-void print(Intersection *intersection) {
-    int step = intersection->currentStep;
-    printf("--------------------------------\n");
-    printf("STEP %d:\n", step);
-    printf("%s (N-S), %s (W-E)\n", getColorName(intersection->lights[0].color), getColorName(intersection->lights[1].color));
 }

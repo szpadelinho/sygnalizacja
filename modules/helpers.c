@@ -1,7 +1,7 @@
-#include "helpers.h"
+#include "../headers/helpers.h"
+#include "../headers/types.h"
 
 #include <stdlib.h>
-#include "types.h"
 #include <string.h>
 
 Direction getDirectionFromString(const char *text) {

@@ -1,4 +1,4 @@
-#include "queue.h"
+#include "../headers/queue.h"
 #include <stdio.h>
 #include <stdlib.h>
 
