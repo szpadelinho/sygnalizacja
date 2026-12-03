@@ -67,13 +67,22 @@ typedef enum {
 } CarStates;
 
 typedef struct {
+    int x;
+    int y;
+} Position;
+
+typedef struct {
     int ID;
+    int arrivalStep;
+
     Direction direction; //direction to entry
     Direction location;  //location in entry
+
     CarType type;
     bool privileged;
-    int arrivalStep;
     CarStates state;
+
+    Position position;
 } Car;
 
 typedef struct {
@@ -85,12 +94,14 @@ typedef struct {
 typedef struct {
     Direction location;
     Queue queue; //cars awaiting
+    Position position;
 } Entry;
 
 typedef struct {
     Direction location;  //where is
     Direction direction; //where to
     Lights color;
+    Position position;
 } TrafficLight;
 
 typedef struct {
