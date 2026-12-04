@@ -1,5 +1,6 @@
 #include "../headers/render.h"
 #include <curses.h>
+#include <stdlib.h>
 #include <string.h>
 #include "../headers/intersection.h"
 
@@ -10,52 +11,36 @@ void initRenderer() {
     curs_set(0);
     start_color();
 
-    init_pair(1, COLOR_WHITE, COLOR_BLACK);
-    init_pair(2, COLOR_RED, COLOR_BLACK);
-    init_pair(3, COLOR_YELLOW, COLOR_BLACK);
-    init_pair(4, COLOR_GREEN, COLOR_BLACK);
+    init_pair(20, COLOR_BLACK, COLOR_WHITE); //black on white
+    init_pair(1, COLOR_WHITE, COLOR_BLACK); //white on black
 
-    init_pair(5, 42, COLOR_BLACK);
-    init_pair(6, 88, COLOR_BLACK);
-    init_pair(7, 57, COLOR_BLACK);
-    init_pair(8, 76, COLOR_BLACK);
+    init_pair(2, COLOR_RED, COLOR_BLACK); // red
+    init_pair(3, COLOR_YELLOW, COLOR_BLACK); //yellow
+    init_pair(4, COLOR_GREEN, COLOR_BLACK); //green
 
+    init_pair(5, 42, COLOR_BLACK); //mint
+    init_pair(6, 88, COLOR_BLACK); //maroon
+    init_pair(7, 57, COLOR_BLACK); //sea blue
+    init_pair(8, 76, COLOR_BLACK); //lime
 
-    init_pair(9, 12, COLOR_BLACK);
-    init_pair(10, 74, COLOR_BLACK);
-    init_pair(11, 90, COLOR_BLACK);
-    init_pair(12, 99, COLOR_BLACK);
-    init_pair(13, 41, COLOR_BLACK);
+    init_pair(9, 12, COLOR_BLACK); //dark mint
+    init_pair(10, 74, COLOR_BLACK); //violet
+    init_pair(11, 90, COLOR_BLACK); //deep purple
+    init_pair(12, 99, COLOR_BLACK); //ocean blue
+    init_pair(13, 41, COLOR_BLACK); //red sand
 }
 
 void closeRenderer() {
     endwin();
 }
 
-void renderStatsForEntry(int y, int x, const char* str, int color) {
-    attron(COLOR_PAIR(color));
-    mvaddstr(y, x, str);
-    attroff(COLOR_PAIR(color));
-
-    attron(COLOR_PAIR(13));
-    mvaddstr(y + 1, x, "In queue: 0");
-    attroff(COLOR_PAIR(13));
-
-    attron(COLOR_PAIR(12));
-    mvaddstr(y + 2, x, "Passed: 0");
-    attroff(COLOR_PAIR(12));
-
-    attron(COLOR_PAIR(11));
-    mvaddstr(y + 3, x, "Went in: 0");
-    attroff(COLOR_PAIR(11));
-
-    attron(COLOR_PAIR(10));
-    mvaddstr(y + 4, x, "Avg await: 0");
-    attroff(COLOR_PAIR(10));
-
-    attron(COLOR_PAIR(9));
-    mvaddstr(y + 5, x, "Avg cross: 0");
-    attroff(COLOR_PAIR(9));
+void renderStatsForEntry(Entry *entry, int y, int x, const char* str, int color) {
+    renderText(y, x, color, str, 0, 0);
+    renderText(y + 1, x, 13, "In queue: %d", entry->stats.inQueue, 0);
+    renderText(y + 2, x, 12, "Passing: %d", entry->stats.passing, 0);
+    renderText(y + 3, x, 11, "Completed: %d", entry->stats.completed, 0);
+    renderText(y + 4, x, 10, "Avg await: %d", entry->stats.avgWait, 0);
+    renderText(y + 5, x, 9, "Avg cross: %d", entry->stats.avgCross, 0);
 }
 
 void renderDirectionSymbols(int y, int x, char c, int color) {
@@ -78,6 +63,7 @@ TrafficLight findTrafficLightsLocation(Intersection *intersection, int y, int x)
         return intersection->lights[3];
     }
     fprintf(stderr, "ERROR: Cannot locate the TrafficLight object");
+    exit(EXIT_FAILURE);
 }
 
 void setTrafficLightsCoordinates(int *x, int *y, Direction location) {;
@@ -134,6 +120,37 @@ void renderTrafficLights(int offsetX, int offsetY, TrafficLight *lights) {
     attroff(COLOR_PAIR(color));
 }
 
+void renderText(int y, int x, int color, const char *text, int valueA, int valueB) {
+    attron(COLOR_PAIR(color));
+    mvprintw(y, x, text, valueA, valueB);
+    attroff(COLOR_PAIR(color));
+}
+
+void renderCar(Car *car, int offsetX, int offsetY) {
+    char model;
+
+    switch (car->direction) {
+        case NORTH:
+            model = '^';
+            break;
+        case EAST:
+            model = '>';
+            break;
+        case SOUTH:
+            model = 'v';
+            break;
+        case WEST:
+            model = '<';
+            break;
+        default:
+            model = '?';
+    }
+
+    attron(COLOR_PAIR(20));
+    mvaddch(car->position.y + offsetY, car->position.x + offsetX, model);
+    attroff(COLOR_PAIR(20));
+}
+
 void drawIntersection(Intersection *intersection, int offsetX, int offsetY) {
     for (int y = 0; y < BOARD_HEIGHT; y++) {
         for (int x = 0; x < BOARD_WIDTH; x++) {
@@ -167,6 +184,25 @@ void drawIntersection(Intersection *intersection, int offsetX, int offsetY) {
     }
 }
 
+void drawInitPanel(Intersection *intersection) {
+    clear();
+
+    renderText(0, 0, 10, "================================", 0, 0);
+    renderText(1, 0, 10, "SYSTEM INFORMATION", 0, 0);
+    renderText(2, 0, 10, "--------------------------------", 0, 0);
+    renderText(3, 0, 4, "SIMULATION MODE: AUTO", 0, 0);
+    renderText(4, 0, 3, "LOAD DATA TYPE: FILE", 0, 0);
+    renderText(5, 0, 12, "INTERSECTION MODE: NORMAL", 0, 0);
+    renderText(6, 0, 10, "--------------------------------", 0, 0);
+    renderText(7, 0, 5, "BOARD DIMENSIONS: %dx%d", BOARD_WIDTH, BOARD_HEIGHT);
+    renderText(8, 0, 11, "SIMULATION STEPS: %d", MAX_STEPS, 0);
+    renderText(9, 0, 7, "CAR QUEUE SIZE LIMIT: %d", MAX_CARS_IN_QUEUE, 0);
+    renderText(10, 0, 10, "================================", 0, 0);
+    renderText(12, 0, 20, "RUN (R) | SAVE (S) | LOAD (L) | DATA (D) | OPTIONS (O) | EXIT (X)", 0, 0);
+
+    refresh();
+}
+
 void drawBoard(Intersection *intersection) {
     int offsetX = 0, offsetY = 2;
 
@@ -180,16 +216,28 @@ void drawBoard(Intersection *intersection) {
     renderDirectionSymbols(CENTER_Y + offsetY, BOARD_WIDTH - 1 + offsetX, 'E', 8);
 
     attron(COLOR_PAIR(8));
-    mvprintw(0, CENTER_X - strlen("CURRENT"), "CURRENT STEP: %d (%d)", intersection->currentStep, intersection->totalStep);
+    mvprintw(0, CENTER_X - strlen("CURRENT STEP: %d (%d)") / 2, "CURRENT STEP: %d (%d)", intersection->currentStep, intersection->totalStep);
     attroff(COLOR_PAIR(8));
 
-    renderStatsForEntry(offsetY, offsetX, "NORTH ENTRY", 5);
-    renderStatsForEntry(BOARD_HEIGHT - 1 - 5 + offsetY, 0 + offsetX, "WEST ENTRY", 6);
-    renderStatsForEntry(BOARD_HEIGHT - 1 - 5 + offsetY, BOARD_WIDTH - strlen("SOUTH ENTRY") + offsetX, "SOUTH ENTRY", 7);
-    renderStatsForEntry(offsetY, BOARD_WIDTH - strlen("EAST ENTRY") + offsetX, "EAST ENTRY", 8);
+    renderStatsForEntry(&intersection->entries[0], offsetY, offsetX, "NORTH ENTRY", 5);
+    renderStatsForEntry(&intersection->entries[3], BOARD_HEIGHT - 1 - 5 + offsetY, 0 + offsetX, "WEST ENTRY", 6);
+    renderStatsForEntry(&intersection->entries[2], BOARD_HEIGHT - 1 - 5 + offsetY, BOARD_WIDTH - strlen("SOUTH ENTRY") + offsetX, "SOUTH ENTRY", 7);
+    renderStatsForEntry(&intersection->entries[1], offsetY, BOARD_WIDTH - strlen("EAST ENTRY") + offsetX, "EAST ENTRY", 8);
 
     for (int i = 0; i < 4; i++) {
         renderTrafficLights(offsetX, offsetY, &intersection->lights[i]);
+    }
+
+    for (int i = 0; i < MAX_ENTRIES; i++) {
+        Queue *queue = &intersection->entries[i].queue;
+
+        for (int j = 0; j < queue->size; j++) {
+            renderCar(&queue->cars[j], offsetX, offsetY);
+        }
+    }
+
+    for (int i = 0; i < intersection->carsOnIntersectionCount; i++) {
+        renderCar(&intersection->carsOnIntersection[i], offsetX, offsetY);
     }
 
     refresh();

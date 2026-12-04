@@ -1,4 +1,6 @@
 #include "../headers/queue.h"
+#include "../headers/simulation.h"
+#include "../headers/render.h"
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -11,21 +13,124 @@ Queue initQueue(Direction location) {
     return queue;
 }
 
+bool isCarOnIntersection(Car *car) {
+    if (car == NULL) {
+        return false;
+    }
+
+    return car->position.x > ROAD_BORDER_V_LEFT &&
+           car->position.x < ROAD_BORDER_V_RIGHT &&
+           car->position.y > ROAD_BORDER_H_TOP &&
+           car->position.y < ROAD_BORDER_H_BOTTOM;
+}
+
+Position getNextPosition(Car *car) {
+    Position next = car->position;
+
+    switch (car->direction) {
+        case NORTH:
+            next.y--;
+            break;
+        case EAST:
+            next.x++;
+            break;
+        case SOUTH:
+            next.y++;
+            break;
+        case WEST:
+            next.x--;
+            break;
+    }
+
+    return next;
+}
+
+bool canCarMove(Intersection *intersection, Queue *queue, int i, Lights color) {
+    if (intersection == NULL || queue == NULL || i < 0 || i >= queue->size) {
+        return false;
+    }
+
+    Car *car = &queue->cars[i];
+
+    //Target position to move
+    Position nextPosition = getNextPosition(car);
+    if (!isPositionFree(intersection, nextPosition)) {
+        return false;
+    }
+
+    //Checking the distance of previous car
+    if (i > 0) {
+        Car *previousCar = &queue->cars[i - 1];
+        int distance;
+
+        switch (car->direction) {
+            case NORTH: case SOUTH:
+                distance = abs(car->position.y - previousCar->position.y);
+                break;
+            case EAST: case WEST:
+                distance = abs(car->position.x - previousCar->position.x);
+                break;
+            default:
+                return false;
+        }
+
+        if (distance <= 2) {
+            return false;
+        }
+    }
+
+    Car nextCar = *car;
+    nextCar.position = nextPosition;
+    bool enteringIntersection = !isCarOnIntersection(car) && isCarOnIntersection(&nextCar);
+
+    if (enteringIntersection) {
+        if (i != 0) {
+            return false;
+        }
+        if (color != GREEN) {
+            return false;
+        }
+        if (intersection->carsOnIntersectionCount >= MAX_CARS_IN_QUEUE) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
 void processQueues(Intersection *intersection) {
+    if (intersection == NULL) {
+        fprintf(stderr, "ERROR: Intersection is NULL");
+        return;
+    }
     for (int i = 0; i < MAX_ENTRIES; i++) {
         Queue *queue = &intersection->entries[i].queue;
+        TrafficLight *lights = &intersection->lights[i];
 
-        if (queue->size > 0) {
-            TrafficLight *light = &intersection->lights[i];
-            if (light->color == GREEN) {
-                if (intersection->carsOnIntersectionCount >= MAX_CARS_IN_QUEUE) {
-                    return;
-                }
-                Car car = queue->cars[0];
-
-                intersection->carsOnIntersection[intersection->carsOnIntersectionCount++] = car;
-                deleteFromQueue(queue);
+        for (int j = 0; j < queue->size; j++) {
+            Car *car = &queue->cars[j];
+            if (canCarMove(intersection, queue, j, lights->color)) {
+                moveCar(car);
             }
+        }
+
+        if (queue->size == 0) {
+            continue;
+        }
+
+        if (intersection->carsOnIntersectionCount >= MAX_CARS_IN_QUEUE) {
+            continue;
+        }
+
+        Car *firstCar = &queue->cars[0];
+
+        if (isCarOnIntersection(firstCar)) {
+            firstCar->state = PASSING;
+
+            intersection->carsOnIntersection[intersection->carsOnIntersectionCount++] = *firstCar;
+            intersection->entries[firstCar->location].stats.inQueue--;
+            intersection->entries[firstCar->location].stats.passing++;
+            deleteFromQueue(queue);
         }
     }
 }

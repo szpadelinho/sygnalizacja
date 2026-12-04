@@ -5,20 +5,11 @@
 #include "../headers/simulation.h"
 
 #include <stdio.h>
-
-void showInfo() {
-    printf("--------------------------------\n");
-    printf("SYSTEM INFORMATION:\n");
-    printf("--------------------------------\n");
-    printf("SIMULATION MODE: AUTO\n");
-    printf("LOAD DATA TYPE: FILE\n");
-    printf("INTERSECTION MODE: NORMAL\n");
-    printf("--------------------------------\n");
-}
+#include <stdlib.h>
 
 int executeCommand(Intersection *intersection) {
     char c;
-    showInfo();
+    drawInitPanel(intersection);
     scanf(" %c", &c);
     switch (c) {
         case 'X': case 'x':
@@ -28,13 +19,12 @@ int executeCommand(Intersection *intersection) {
             addToQueue(&intersection->entries[(int)car.direction].queue, car);
             break;
         }
-        case 'S': case 's':
-            initRenderer();
+        case 'R': case 'r':
             runSimulation(intersection);
             closeRenderer();
             break;
         default:
-            fprintf(stderr, "ERROR: Invalid command.");
+            fprintf(stderr, "ERROR: Invalid command.\n");
             break;
     }
     return 1;

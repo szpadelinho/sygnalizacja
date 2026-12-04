@@ -3,7 +3,7 @@
 #include "../headers/queue.h"
 
 Entry* initEntries() {
-    Entry* entries = malloc(sizeof(Entry) * MAX_ENTRIES);
+    Entry* entries = calloc(MAX_ENTRIES, sizeof(Entry));
     if (entries == NULL) return NULL;
     for (int i = 0; i < MAX_ENTRIES; i++) {
         Direction location = (Direction)i;

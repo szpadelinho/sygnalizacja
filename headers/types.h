@@ -63,8 +63,17 @@ typedef enum {
 typedef enum {
     WAITING,
     PASSING,
-    PASSED
+    PASSED,
+    COMPLETED
 } CarStates;
+
+typedef struct {
+    int inQueue;
+    int passing;
+    int completed;
+    int avgWait;
+    int avgCross;
+} Stats;
 
 typedef struct {
     int x;
@@ -95,6 +104,7 @@ typedef struct {
     Direction location;
     Queue queue; //cars awaiting
     Position position;
+    Stats stats;
 } Entry;
 
 typedef struct {
