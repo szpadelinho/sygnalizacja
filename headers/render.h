@@ -39,7 +39,7 @@ void drawSettingsPanel(Intersection *intersection);
 void closeRenderer();
 
 void renderStatsForEntry(Entry *entry, int y, int x, const char* str, int color);
-void renderDirectionSymbols(int y, int x, char c, int color);
+void renderDirectionSymbols(int offsetX, int offsetY);
 TrafficLight findTrafficLightsLocation(Intersection *intersection, int y, int x);
 void setTrafficLightsCoordinates(int *x, int *y, Direction location);
 void setTrafficLightsValues(char *c, int *color, Lights value);

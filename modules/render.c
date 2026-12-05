@@ -45,10 +45,11 @@ void renderStatsForEntry(Entry *entry, int y, int x, const char* str, int color)
     renderText(y + 5, x, 9, "Avg cross: %d", entry->stats.avgCross, 0);
 }
 
-void renderDirectionSymbols(int y, int x, char c, int color) {
-    attron(COLOR_PAIR(color));
-    mvaddch(y, x, c);
-    attroff(COLOR_PAIR(color));
+void renderDirectionSymbols(int offsetX, int offsetY) {
+    renderText(offsetY, CENTER_X + offsetX, 5, "N", 0, 0);
+    renderText(CENTER_Y + offsetY, offsetX, 6, "W", 0, 0);
+    renderText(BOARD_HEIGHT - 1  + offsetY, CENTER_X + offsetX, 7, "S", 0, 0);
+    renderText(CENTER_Y + offsetY, BOARD_WIDTH - 1 + offsetX, 8, "E", 0, 0);
 }
 
 TrafficLight findTrafficLightsLocation(Intersection *intersection, int y, int x) {
@@ -198,12 +199,12 @@ void drawInitPanel(Intersection *intersection) {
     renderText(8, 0, 11, "SIMULATION STEPS: %d", MAX_STEPS, 0);
     renderText(9, 0, 7, "CAR QUEUE SIZE LIMIT: %d", MAX_CARS_IN_QUEUE, 0);
     renderText(10, 0, 10, "================================", 0, 0);
-    renderText(12, 0, 20, "RUN (R) | SAVE (S) | LOAD (L) | DATA (D) | OPTIONS (O) | EXIT (X)", 0, 0);
+    renderText(12, 0, 20, "RUN (R) | LOAD (L) | OPTIONS (O) | EXIT (X)", 0, 0);
 }
 
 void drawSettingsPanel(Intersection *intersection) {
     drawInitPanel(intersection);
-    renderText(12, 0, 20, "AUTO (A) | MANUAL (M) | DATAFILE (D) | CONSOLE (C) | NORMAL (N) | CLOCK (K) | BACK (X)", 0, 0);
+    renderText(12, 0, 20, "AUTO (A) | MANUAL (M) | DATAFILE (D) | RANDOM (R) | CONSOLE (C) | NORMAL (N) | CLOCK (K) | BACK (X)", 0, 0);
 }
 
 void drawBoard(Intersection *intersection) {
@@ -213,17 +214,22 @@ void drawBoard(Intersection *intersection) {
 
     drawIntersection(intersection, offsetX, offsetY);
 
-    renderDirectionSymbols(offsetY, CENTER_X + offsetX, 'N', 5);
-    renderDirectionSymbols(CENTER_Y + offsetY, offsetX, 'W', 6);
-    renderDirectionSymbols(BOARD_HEIGHT - 1  + offsetY, CENTER_X + offsetX, 'S', 7);
-    renderDirectionSymbols(CENTER_Y + offsetY, BOARD_WIDTH - 1 + offsetX, 'E', 8);
+    renderDirectionSymbols(offsetX, offsetY);
 
     attron(COLOR_PAIR(8));
     mvprintw(0, CENTER_X - strlen("CURRENT STEP: %d (%d)") / 2, "CURRENT STEP: %d (%d)", intersection->currentStep, intersection->totalStep);
     attroff(COLOR_PAIR(8));
 
     attron(COLOR_PAIR(20));
-    renderText(BOARD_HEIGHT + 1 + offsetY, 0, 20, "PAUSE (P) | AUTO (A) | MANUAL (M) | NEXT (N) | EXIT (X)", 0, 0);
+    if (intersection->options.simulationMode == AUTO && !intersection->options.isPaused) {
+        renderText(BOARD_HEIGHT + 1 + offsetY, 0, 20, "PAUSE (P) | MANUAL (M) | SAVE (S) | EXIT (X)", 0, 0);
+    }
+    if (intersection->options.simulationMode == AUTO && intersection->options.isPaused) {
+        renderText(BOARD_HEIGHT + 1 + offsetY, 0, 20, "PAUSE (P) | SAVE (S) | EXIT (X)", 0, 0);
+    }
+    if (intersection->options.simulationMode == MANUAL) {
+        renderText(BOARD_HEIGHT + 1 + offsetY, 0, 20, "NEXT (N) | AUTO (A) | SAVE (S) | EXIT (X)", 0, 0);
+    }
     attroff(COLOR_PAIR(20));
 
     renderStatsForEntry(&intersection->entries[0], offsetY, offsetX, "NORTH ENTRY", 5);

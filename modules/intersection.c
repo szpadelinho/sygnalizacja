@@ -14,9 +14,9 @@ Intersection initIntersection() {
         fprintf(stderr, "ERROR: Cannot initialize lights for object Intersection.");
         exit(EXIT_FAILURE);
     }
-    intersection.carsOnIntersection = malloc(sizeof(Car) * MAX_CARS_IN_QUEUE);
-    intersection.scheduledCars = malloc(sizeof(Car) * MAX_CARS_IN_QUEUE);
-    intersection.completedCars = malloc(sizeof(Car) * MAX_CARS_IN_QUEUE);
+    intersection.carsOnIntersection = malloc(sizeof(Car) * MAX_CARS);
+    intersection.scheduledCars = malloc(sizeof(Car) * MAX_CARS);
+    intersection.completedCars = malloc(sizeof(Car) * MAX_CARS);
     if (intersection.carsOnIntersection == NULL || intersection.completedCars == NULL || intersection.scheduledCars == NULL) {
         fprintf(stderr, "ERROR: Cannot initialize arrays for object Intersection.");
         exit(EXIT_FAILURE);

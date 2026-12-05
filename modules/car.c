@@ -14,6 +14,9 @@ Car initCar(int arrivalStep, Direction location, const char *carTypeText) {
     car.location = location;
     car.arrivalStep = arrivalStep;
 
+    car.position.x = 0;
+    car.position.y = 0;
+
     CarType carType;
     if (carTypeText != NULL) {
         carType = getCarTypeFromString(carTypeText);

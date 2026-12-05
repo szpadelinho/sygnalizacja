@@ -2,7 +2,7 @@
 #define SYGNALIZACJA_SIMULATION_H
 #include "types.h"
 
-Intersection runSimulation(Intersection *intersection);
+void runSimulation(Intersection *intersection);
 void executeStep(Intersection *intersection);
 void setCarSpawnPosition(Car *car);
 void moveCar(Car *car);

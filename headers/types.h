@@ -6,6 +6,7 @@
 #define MAX_TRAFFIC_LIGHTS 4
 #define MAX_LANES 1
 #define MAX_CARS_IN_QUEUE 20
+#define MAX_CARS (MAX_CARS_IN_QUEUE * MAX_ENTRIES)
 #define MAX_STEPS 60
 
 #define RED_TIME 3
@@ -74,7 +75,8 @@ typedef enum {
 
 typedef enum {
     CONSOLE,
-    DATAFILE
+    DATAFILE,
+    RANDOM
 } LoadType;
 
 typedef enum {

@@ -5,18 +5,20 @@
 #include "../headers/traffic_lights.h"
 #include "../headers/render.h"
 #include "../headers/file_operations.h"
-#include "../headers/commands.h"
 
 #include "curses.h"
 #include <windows.h>
 #include <stdio.h>
 
-Intersection runSimulation(Intersection *intersection) {
-    if (intersection->options.loadType == DATAFILE) {
-        loadDataFromFile(intersection);
-    }
-    else {
-        allocateCars(intersection, intersection->scheduledCars, intersection->scheduledCarsCount);
+void runSimulation(Intersection *intersection) {
+    if (intersection->totalStep == 0) {
+        if (intersection->options.loadType == DATAFILE) {
+            loadDataFromFile(intersection);
+        }
+        else if (intersection->options.loadType == CONSOLE) {
+            allocateCars(intersection, intersection->scheduledCars, intersection->scheduledCarsCount);
+        }
+        else {}
     }
     while (true) {
         int input = handleSimulationInput(intersection);
@@ -34,16 +36,19 @@ Intersection runSimulation(Intersection *intersection) {
             isNextStep = input == 1;
         }
 
-        if (isNextStep) {
+        if (isNextStep && intersection->scheduledCarsCount != intersection->completedCarsCount) {
             processArrivals(intersection);
         }
 
         drawBoard(intersection);
 
-        if (isNextStep) {
+        if (isNextStep && intersection->scheduledCarsCount != intersection->completedCarsCount) {
             executeStep(intersection);
         }
-        Sleep(2 * 500); //multiplier x milliseconds
+
+        if (intersection->options.simulationMode == AUTO) {
+            Sleep(2 * 500); //multiplier x milliseconds
+        }
 
         if (intersection->currentStep >= 60) {
             intersection->currentStep = 0;

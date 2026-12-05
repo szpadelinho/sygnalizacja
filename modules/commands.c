@@ -30,6 +30,9 @@ void handleIntersectionSettings(Intersection *intersection) {
             case 'C': case 'c':
                 intersection->options.loadType = CONSOLE;
                 break;
+            case 'R': case 'r':
+                intersection->options.loadType = RANDOM;
+                break;
             case 'N': case 'n':
                 intersection->options.intersectionMode = NORMAL;
                 break;
@@ -49,7 +52,9 @@ int handleSimulationInput(Intersection *intersection) {
 
     switch (key) {
         case 'P': case 'p': {
-            intersection->options.isPaused = !intersection->options.isPaused;
+            if (intersection->options.simulationMode == AUTO) {
+                intersection->options.isPaused = !intersection->options.isPaused;
+            }
             break;
         }
         case 'A': case 'a': {
@@ -66,9 +71,13 @@ int handleSimulationInput(Intersection *intersection) {
             }
             break;
         }
+        case 'S': case 's': {
+            saveSimulation(intersection);
+            break;
+        }
         case 'X': case 'x': {
-            return -1;
             refresh();
+            return -1;
         }
         default:
             break;
@@ -78,17 +87,16 @@ int handleSimulationInput(Intersection *intersection) {
 }
 
 int executeCommand(Intersection *intersection) {
-    char c;
     clear();
     drawInitPanel(intersection);
     refresh();
-    scanf(" %c", &c);
+    int c = getch();
     switch (c) {
         case 'X': case 'x':
             return 0;
         case 'L': case 'l': {
             if (intersection->options.loadType == DATAFILE) {
-                loadDataFromFile(intersection);
+                loadSimulation(intersection);
             }
             else {
                 allocateCars(intersection, intersection->scheduledCars, intersection->scheduledCarsCount);
@@ -103,7 +111,6 @@ int executeCommand(Intersection *intersection) {
         }
         case 'R': case 'r': {
             runSimulation(intersection);
-            closeRenderer();
             break;
         }
         default: {
