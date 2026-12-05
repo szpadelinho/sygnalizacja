@@ -9,6 +9,8 @@ void initRenderer() {
     cbreak();
     noecho();
     curs_set(0);
+    keypad(stdscr, TRUE);
+    nodelay(stdscr, TRUE);
     start_color();
 
     init_pair(20, COLOR_BLACK, COLOR_WHITE); //black on white
@@ -185,22 +187,23 @@ void drawIntersection(Intersection *intersection, int offsetX, int offsetY) {
 }
 
 void drawInitPanel(Intersection *intersection) {
-    clear();
-
     renderText(0, 0, 10, "================================", 0, 0);
     renderText(1, 0, 10, "SYSTEM INFORMATION", 0, 0);
     renderText(2, 0, 10, "--------------------------------", 0, 0);
-    renderText(3, 0, 4, "SIMULATION MODE: AUTO", 0, 0);
-    renderText(4, 0, 3, "LOAD DATA TYPE: FILE", 0, 0);
-    renderText(5, 0, 12, "INTERSECTION MODE: NORMAL", 0, 0);
+    renderText(3, 0, 4, "SIMULATION MODE: %d", intersection->options.simulationMode, 0);
+    renderText(4, 0, 3, "LOAD DATA TYPE: %d", intersection->options.loadType, 0);
+    renderText(5, 0, 12, "INTERSECTION MODE: %d", intersection->options.intersectionMode, 0);
     renderText(6, 0, 10, "--------------------------------", 0, 0);
     renderText(7, 0, 5, "BOARD DIMENSIONS: %dx%d", BOARD_WIDTH, BOARD_HEIGHT);
     renderText(8, 0, 11, "SIMULATION STEPS: %d", MAX_STEPS, 0);
     renderText(9, 0, 7, "CAR QUEUE SIZE LIMIT: %d", MAX_CARS_IN_QUEUE, 0);
     renderText(10, 0, 10, "================================", 0, 0);
     renderText(12, 0, 20, "RUN (R) | SAVE (S) | LOAD (L) | DATA (D) | OPTIONS (O) | EXIT (X)", 0, 0);
+}
 
-    refresh();
+void drawSettingsPanel(Intersection *intersection) {
+    drawInitPanel(intersection);
+    renderText(12, 0, 20, "AUTO (A) | MANUAL (M) | DATAFILE (D) | CONSOLE (C) | NORMAL (N) | CLOCK (K) | BACK (X)", 0, 0);
 }
 
 void drawBoard(Intersection *intersection) {
@@ -218,6 +221,10 @@ void drawBoard(Intersection *intersection) {
     attron(COLOR_PAIR(8));
     mvprintw(0, CENTER_X - strlen("CURRENT STEP: %d (%d)") / 2, "CURRENT STEP: %d (%d)", intersection->currentStep, intersection->totalStep);
     attroff(COLOR_PAIR(8));
+
+    attron(COLOR_PAIR(20));
+    renderText(BOARD_HEIGHT + 1 + offsetY, 0, 20, "PAUSE (P) | AUTO (A) | MANUAL (M) | NEXT (N) | EXIT (X)", 0, 0);
+    attroff(COLOR_PAIR(20));
 
     renderStatsForEntry(&intersection->entries[0], offsetY, offsetX, "NORTH ENTRY", 5);
     renderStatsForEntry(&intersection->entries[3], BOARD_HEIGHT - 1 - 5 + offsetY, 0 + offsetX, "WEST ENTRY", 6);

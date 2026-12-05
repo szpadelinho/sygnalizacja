@@ -22,6 +22,11 @@ Intersection initIntersection() {
         exit(EXIT_FAILURE);
     }
 
+    intersection.options.intersectionMode = NORMAL;
+    intersection.options.loadType = DATAFILE;
+    intersection.options.simulationMode = AUTO;
+    intersection.options.isPaused = false;
+
     intersection.carsOnIntersectionCount = 0;
     intersection.nextScheduledCar = 0;
     intersection.scheduledCarsCount = 0;

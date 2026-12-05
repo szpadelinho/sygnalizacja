@@ -4,16 +4,45 @@
 #include "../headers/queue.h"
 #include "../headers/traffic_lights.h"
 #include "../headers/render.h"
+#include "../headers/file_operations.h"
+#include "../headers/commands.h"
+
 #include "curses.h"
 #include <windows.h>
-
 #include <stdio.h>
 
 Intersection runSimulation(Intersection *intersection) {
+    if (intersection->options.loadType == DATAFILE) {
+        loadDataFromFile(intersection);
+    }
+    else {
+        allocateCars(intersection, intersection->scheduledCars, intersection->scheduledCarsCount);
+    }
     while (true) {
-        processArrivals(intersection);
+        int input = handleSimulationInput(intersection);
+
+        if (input == -1) {
+            break;
+        }
+
+        bool isNextStep = false;
+
+        if (intersection->options.simulationMode == AUTO) {
+            isNextStep = !intersection->options.isPaused;
+        }
+        else if (intersection->options.simulationMode == MANUAL) {
+            isNextStep = input == 1;
+        }
+
+        if (isNextStep) {
+            processArrivals(intersection);
+        }
+
         drawBoard(intersection);
-        executeStep(intersection);
+
+        if (isNextStep) {
+            executeStep(intersection);
+        }
         Sleep(2 * 500); //multiplier x milliseconds
 
         if (intersection->currentStep >= 60) {
@@ -83,7 +112,7 @@ void moveCar(Car *car) {
     car->position = getNextPosition(car);
 }
 
-static void executeStep(Intersection *intersection) {
+void executeStep(Intersection *intersection) {
     int currentStep = intersection->currentStep;
 
     if (currentStep < 0 || currentStep >= 60) {

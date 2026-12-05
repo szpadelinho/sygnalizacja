@@ -8,7 +8,10 @@ Queue initQueue(Direction location) {
     Queue queue;
     queue.location = location;
     queue.cars = malloc(sizeof(Car) * MAX_CARS_IN_QUEUE);
-    if (queue.cars == NULL) fprintf(stderr, "ERROR: Cannot allocate memory for queue.cars.");
+    if (queue.cars == NULL) {
+        fprintf(stderr, "ERROR: Cannot allocate memory for queue.cars.");
+        exit(EXIT_FAILURE);
+    }
     queue.size = 0;
     return queue;
 }

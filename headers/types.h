@@ -67,6 +67,21 @@ typedef enum {
     COMPLETED
 } CarStates;
 
+typedef enum {
+    AUTO,
+    MANUAL
+} SimulationMode;
+
+typedef enum {
+    CONSOLE,
+    DATAFILE
+} LoadType;
+
+typedef enum {
+    NORMAL,
+    CLOCK
+} IntersectionMode;
+
 typedef struct {
     int inQueue;
     int passing;
@@ -79,6 +94,13 @@ typedef struct {
     int x;
     int y;
 } Position;
+
+typedef struct {
+    SimulationMode simulationMode;
+    LoadType loadType;
+    IntersectionMode intersectionMode;
+    bool isPaused;
+} Options;
 
 typedef struct {
     int ID;
@@ -115,6 +137,8 @@ typedef struct {
 } TrafficLight;
 
 typedef struct {
+    Options options;
+
     TrafficLight* lights;
     Entry* entries;
 

@@ -35,6 +35,7 @@ void initRenderer();
 void drawBoard();
 void drawIntersection();
 void drawInitPanel(Intersection *intersection);
+void drawSettingsPanel(Intersection *intersection);
 void closeRenderer();
 
 void renderStatsForEntry(Entry *entry, int y, int x, const char* str, int color);
